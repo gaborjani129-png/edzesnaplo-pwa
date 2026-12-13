@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Edzésnapló" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💪</text></svg>" />
+  <title>Upper / Lower Edzésnapló Ultimate</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-alt: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 98px;
+      line-height: 1.4;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    h1 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .offline-pill {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .offline-pill.is-offline {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .week-selector, .unit-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+
+    .week-selector label {
+      color: var(--muted);
+    }
+
+    .week-selector select {
+      background: transparent;
+      color: var(--accent);
+      font-weight: 700;
+      border: none;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .unit-btn {
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    @media (max-width: 420px) {
+      .header-top { flex-wrap: wrap; }
+      .header-controls { flex-wrap: wrap; }
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .day-tab {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-tab.active {
+      background: var(--accent-dark);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .day-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .day-banner h2 {
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .day-banner p {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .stats-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .stats-pill span {
+      color: var(--accent);
+    }
+
+    .block-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 8px 4px;
+    }
+
+    .block-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .exercise-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .exercise-card.level-up {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.25);
+    }
+
+    .exercise-card.stagger-ready {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .ex-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .ex-title-area {
+      flex: 1;
+    }
+
+    .ex-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ex-focus {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .ex-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .icon-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .icon-btn.del:hover {
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .ex-meta-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      padding: 7px 10px;
+      border-radius: 7px;
+      margin-bottom: 10px;
+    }
+
+    .ex-meta-strip strong {
+      color: #e2e8f0;
+    }
+
+    .ex-meta-strip .source-tag {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .badge-target {
+      background: var(--bg);
+      color: var(--accent);
+      border: 1px solid var(--border);
+    }
+
+    .badge-levelup {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .badge-stagger {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .copy-prev-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .copy-prev-btn.stagger {
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .sets-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 1fr 56px 34px;
+      gap: 6px;
+      align-items: center;
+      background: var(--bg);
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .set-row.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.05);
+    }
+
+    .set-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .prev-inline-hint {
+      font-size: 0.64rem;
+      color: var(--accent);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input, .rpe-select {
+      width: 100%;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 22px 6px 6px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+    }
+
+    .rpe-select {
+      padding: 6px 2px;
+      font-size: 0.76rem;
+      color: var(--amber);
+    }
+
+    .input-wrap input:focus, .rpe-select:focus {
+      border-color: var(--accent);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 5px;
+      font-size: 0.65rem;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .check-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--muted);
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .check-btn.checked {
+      background: var(--green);
+      color: #052e16;
+      border-color: var(--green);
+      font-weight: 900;
+    }
+
+    .set-manage-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .mini-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.72rem;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .mini-link-btn:hover {
+      color: var(--accent);
+    }
+
+    .note-input {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-style: solid;
+      border-color: var(--accent);
+    }
+
+    .levelup-banner {
+      margin-top: 10px;
+      background: var(--green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stagger-banner {
+      margin-top: 10px;
+      background: var(--amber-bg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-ex-btn {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      background: var(--card);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dash-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .dash-card h3 {
+      font-size: 0.95rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chart-controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chart-controls select {
+      flex: 1;
+      min-width: 180px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .chart-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .chart-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .vol-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .vol-day-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .vol-day-box .d-name {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .vol-day-box .d-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2px 0;
+    }
+
+    .vol-day-box .d-diff {
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .diff-pos { color: var(--green); }
+    .diff-neg { color: var(--red); }
+    .diff-neu { color: var(--muted); }
+
+    .checkin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .checkin-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    .checkin-box label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .checkin-box input {
+      width: 100%;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .pr-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .pr-table th, .pr-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .pr-table th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pr-table td:last-child, .pr-table th:last-child {
+      text-align: right;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .action-btn.danger {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    .migration-note {
+      background: var(--green-bg);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #bbf7d0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      width: 100%;
+      max-width: 440px;
+    }
+
+    .modal-card h3 {
+      color: var(--accent);
+      margin-bottom: 12px;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .timer-bar {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 696px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+      z-index: 200;
+    }
+
+    .timer-display {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .timer-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .timer-btns button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>💪 Upper / Lower Ultimate</h1>
+    <div class="header-controls">
+      <div class="offline-pill" id="netStatusBadge" title="Offline működés állapota">● Online</div>
+      <div class="unit-toggle">
+        <button class="unit-btn" id="unitBtn" onclick="toggleUnit()">kg</button>
+      </div>
+      <div class="week-selector">
+        <label for="weekSelect">Hét:</label>
+        <select id="weekSelect"></select>
+      </div>
+    </div>
+  </div>
+  <div class="day-tabs" id="dayTabs"></div>
+</header>
+
+<main id="appMain"></main>
+
+<div class="modal-backdrop" id="exModal">
+  <div class="modal-card">
+    <h3 id="modalTitle">Gyakorlat szerkesztése</h3>
+    <input type="hidden" id="editExId" />
+    <div class="form-group">
+      <label>Blokk neve</label>
+      <input type="text" id="editExBlock" placeholder="pl. Főblokk vagy 🔵 Bicepsz-Blokk" />
+    </div>
+    <div class="form-group">
+      <label>Gyakorlat neve</label>
+      <input type="text" id="editExName" placeholder="pl. Incline Barbell Bench Press" />
+    </div>
+    <div class="form-group">
+      <label>Fókusz / Megjegyzés</label>
+      <input type="text" id="editExFocus" placeholder="pl. Felső mellizom" />
+    </div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label>Sorozat (db)</label>
+        <input type="number" id="editExSets" min="1" max="10" value="3" />
+      </div>
+      <div class="form-group">
+        <label>Min Rep</label>
+        <input type="number" id="editExMinRep" min="1" max="50" value="8" />
+      </div>
+      <div class="form-group">
+        <label>Max Rep</label>
+        <input type="number" id="editExMaxRep" min="1" max="100" value="12" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Súlyemelés lépcső (kg) — 0 ha testsúlyos</label>
+      <input type="number" step="0.25" id="editExStep" value="5.0" />
+    </div>
+    <div class="btn-group" style="justify-content: flex-end;">
+      <button class="action-btn" onclick="closeExModal()">Mégse</button>
+      <button class="action-btn primary" onclick="saveExModal()">Mentés</button>
+    </div>
+  </div>
+</div>
+
+<div class="timer-bar">
+  <div>
+    <div style="font-size:0.68rem; color:var(--muted);">PIHENŐIDŐ STOPPER</div>
+    <div class="timer-display" id="timerDisplay">02:00</div>
+  </div>
+  <div class="timer-btns">
+    <button onclick="startTimer(90)">1:30</button>
+    <button onclick="startTimer(120)">2:00</button>
+    <button onclick="startTimer(180)">3:00</button>
+    <button onclick="resetTimer()" style="color:var(--red);">Stop</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_WORKOUT_PLAN = {
+  "hetfo": {
+    tab: "Hétfő",
+    title: "Hétfő: Upper 1",
+    subtitle: "Mell, Hát & Bicepsz (Hosszú + Rövid fej)",
+    exercises: [
+      { id: "h1", block: "Főblokk", name: "Barbell Bench Press", focus: "Mell alap (+2.5 kg lépcső)", sets: 2, minRep: 6, maxRep: 8, step: 2.5 },
+      { id: "h2", block: "Főblokk", name: "Lat Pulldowns (vagy Húzódzkodás)", focus: "Hát szélesség (Gép/Kábel +5 kg)", sets: 2, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "h3", block: "Főblokk", name: "Chest-Supported Dumbbell Row", focus: "Hát vastagság", sets: 2, minRep: 6, maxRep: 8, step: 2.0 },
+      { id: "h4", block: "Főblokk", name: "Tárogató (Dumbbell Flyes)", focus: "Mell tárogatás", sets: 3, minRep: 10, maxRep: 12, step: 2.0 },
+      { id: "h5", block: "Főblokk", name: "Overhead Dumbbell Press (Arnold press)", focus: "Váll nyomás", sets: 2, minRep: 6, maxRep: 8, step: 2.0 },
+      { id: "h6", block: "🔵 Bicepsz-Blokk 1", name: "Incline Dumbbell Curls (Döntött pados)", focus: "Bicepsz hosszú fej", sets: 3, minRep: 8, maxRep: 10, step: 2.0 },
+      { id: "h7", block: "🔵 Bicepsz-Blokk 1", name: "Bicepsz Masina (Preacher curl jellegű)", focus: "Bicepsz rövid fej (Gép +5 kg)", sets: 3, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "h8", block: "🔵 Bicepsz-Blokk 1", name: "JM Press", focus: "Tricepsz", sets: 3, minRep: 6, maxRep: 8, step: 2.5 },
+      { id: "h9", block: "🔴 Has-Blokk", name: "Ab Cable Crunches", focus: "Has felső (Kábel +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "h10", block: "🔴 Has-Blokk", name: "Lábemelés levegőben", focus: "Has (alsó)", sets: 3, minRep: 12, maxRep: 15, step: 0 },
+      { id: "h11", block: "🔴 Has-Blokk", name: "Ab Wheel Rollouts", focus: "Core stabilitás", sets: 3, minRep: 10, maxRep: 12, step: 0 },
+      { id: "h12", block: "🔴 Has-Blokk", name: "Deadhang (hasra húzással)", focus: "Fogáserő / Core (mp vagy rep)", sets: 2, minRep: 30, maxRep: 45, step: 0 }
+    ]
+  },
+  "kedd": {
+    tab: "Kedd",
+    title: "Kedd: Lower (Láb Nap)",
+    subtitle: "Kvadricepsz, Combhajlító, Vádli & Alkar",
+    exercises: [
+      { id: "k1", block: "Láb Főblokk", name: "Barbell Back Squat vagy Goblet Squat", focus: "Kvadricepsz / Teljes láb", sets: 2, minRep: 6, maxRep: 8, step: 5.0 },
+      { id: "k2", block: "Láb Főblokk", name: "Barbell vagy DB Romanian Deadlifts (RDLs)", focus: "Combhajlító / Farizom", sets: 2, minRep: 6, maxRep: 8, step: 5.0 },
+      { id: "k3", block: "Láb Főblokk", name: "Dumbbell Bulgarian Split Squats", focus: "Egykezes láb / Farizom", sets: 2, minRep: 6, maxRep: 8, step: 2.0 },
+      { id: "k4", block: "Láb Kiegészítő", name: "Heel-Elevated Goblet Squats", focus: "Kvadricepsz izoláció", sets: 2, minRep: 10, maxRep: 12, step: 2.0 },
+      { id: "k5", block: "Láb Kiegészítő", name: "Dumbbell Hamstring Curls", focus: "Combhajlító", sets: 2, minRep: 10, maxRep: 12, step: 2.0 },
+      { id: "k6", block: "Láb Kiegészítő", name: "Standing Calf Raises", focus: "Vádli (Gép +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "k7", block: "Láb Kiegészítő", name: "Alkar / Köteles Hammer Curls", focus: "Alkar / Brachioradialis (Kábel +5 kg)", sets: 2, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "k8", block: "🔴 Has-Blokk", name: "Ab Cable Crunches", focus: "Has felső (Kábel +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "k9", block: "🔴 Has-Blokk", name: "Lábemelés levegőben", focus: "Has (alsó)", sets: 3, minRep: 12, maxRep: 15, step: 0 },
+      { id: "k10", block: "🔴 Has-Blokk", name: "Ab Wheel Rollouts", focus: "Core stabilitás", sets: 3, minRep: 10, maxRep: 12, step: 0 },
+      { id: "k11", block: "🔴 Has-Blokk", name: "Deadhang", focus: "Fogáserő / Nyújtás", sets: 2, minRep: 30, maxRep: 45, step: 0 }
+    ]
+  },
+  "csutortok": {
+    tab: "Csüt.",
+    title: "Csütörtök: Upper 2",
+    subtitle: "Mell fókusz 2. kör + Váll, Hát & Bicepsz",
+    exercises: [
+      { id: "cs1", block: "Főblokk", name: "Incline Dumbbell Bench Press", focus: "Mell fókusz (Felső rész)", sets: 2, minRep: 6, maxRep: 8, step: 2.0 },
+      { id: "cs2", block: "Főblokk", name: "Chest Press Masina / Hammer Strength", focus: "Mell fókusz (Gép +5 kg)", sets: 2, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "cs3", block: "Főblokk", name: "Seated Cable Rows (neutral/close grip)", focus: "Hát közép (Kábel +5 kg)", sets: 2, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "cs4", block: "Főblokk", name: "Seated Dumbbell Shoulder Press", focus: "Váll", sets: 2, minRep: 8, maxRep: 10, step: 2.0 },
+      { id: "cs5", block: "Főblokk", name: "Cable Lateral Raises", focus: "Oldalsó váll (Kábel +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "cs6", block: "🔵 Bicepsz-Blokk 2", name: "Hammer Curls (térdnek támasztva, ülve)", focus: "Brachialis vastagság", sets: 3, minRep: 8, maxRep: 10, step: 2.0 },
+      { id: "cs7", block: "🔵 Bicepsz-Blokk 2", name: "Bicepsz Masina (vagy álló egyenes rúdas)", focus: "Bicepsz hosszú fej (Gép +5 kg)", sets: 3, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "cs8", block: "🔵 Bicepsz-Blokk 2", name: "Overhead Cable Tricep Extension", focus: "Tricepsz hosszú fej (Kábel +5 kg)", sets: 3, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "cs9", block: "🔵 Bicepsz-Blokk 2", name: "Seated Wrist Curls (Alkar hajlítás)", focus: "Alkar belső", sets: 2, minRep: 12, maxRep: 15, step: 2.0 },
+      { id: "cs10", block: "🔴 Has-Blokk", name: "Ab Cable Crunches", focus: "Has felső (Kábel +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "cs11", block: "🔴 Has-Blokk", name: "Lábemelés levegőben", focus: "Has (alsó)", sets: 3, minRep: 12, maxRep: 15, step: 0 },
+      { id: "cs12", block: "🔴 Has-Blokk", name: "Ab Wheel Rollouts", focus: "Core stabilitás", sets: 3, minRep: 10, maxRep: 12, step: 0 },
+      { id: "cs13", block: "🔴 Has-Blokk", name: "Deadhang", focus: "Fogáserő", sets: 2, minRep: 30, maxRep: 45, step: 0 }
+    ]
+  },
+  "pentek": {
+    tab: "Péntek",
+    title: "Péntek: Upper 3",
+    subtitle: "Mell 3. kör / Crossover & Pullovers + Bicepsz",
+    exercises: [
+      { id: "p1", block: "Főblokk", name: "Alsó Csigás Crossover (vagy Dips)", focus: "Mell alsó-közép 3. kör (Kábel +5 kg)", sets: 2, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "p2", block: "Főblokk", name: "Cable Pullovers", focus: "Mell tágítás & Hát (Kábel +5 kg)", sets: 2, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "p3", block: "Főblokk", name: "Cable Lateral Raises", focus: "Oldalsó váll (Kábel +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "p4", block: "🔵 Bicepsz-Blokk 3", name: "Cable Rope Curls (alacsony csigáról)", focus: "Rövid fej 2. kör (Kábel +5 kg)", sets: 3, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "p5", block: "🔵 Bicepsz-Blokk 3", name: "Köteles Kalapács / Hammer Curls csigáról", focus: "Brachialis 2. kör (Kábel +5 kg)", sets: 3, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "p6", block: "🔵 Bicepsz-Blokk 3", name: "Triceps Pushdowns (köteles letolás)", focus: "Tricepsz laterális fej (Kábel +5 kg)", sets: 3, minRep: 8, maxRep: 12, step: 5.0 },
+      { id: "p7", block: "🔵 Bicepsz-Blokk 3", name: "Reverse Wrist Curls (Alkar feszítés)", focus: "Alkar külső", sets: 2, minRep: 12, maxRep: 15, step: 2.0 },
+      { id: "p8", block: "🔵 Bicepsz-Blokk 3", name: "Chin Tucks / Neck Curls", focus: "Nyakizom", sets: 3, minRep: 12, maxRep: 15, step: 0 },
+      { id: "p9", block: "🔴 Has-Blokk", name: "Ab Cable Crunches", focus: "Has felső (Kábel +5 kg)", sets: 3, minRep: 10, maxRep: 15, step: 5.0 },
+      { id: "p10", block: "🔴 Has-Blokk", name: "Lábemelés levegőben", focus: "Has (alsó)", sets: 3, minRep: 12, maxRep: 15, step: 0 },
+      { id: "p11", block: "🔴 Has-Blokk", name: "Ab Wheel Rollouts", focus: "Core stabilitás", sets: 3, minRep: 10, maxRep: 12, step: 0 },
+      { id: "p12", block: "🔴 Has-Blokk", name: "Deadhang", focus: "Fogáserő", sets: 2, minRep: 30, maxRep: 45, step: 0 }
+    ]
+  }
+};
+
+const DAY_ORDER = ["hetfo", "kedd", "csutortok", "pentek"];
+
+const STORAGE_KEY = "ul_workout_tracker_ultimate_v4";
+const LEGACY_KEYS = [
+  "ul_workout_tracker_ultimate_v4",
+  "ul_workout_tracker_ultimate_v3",
+  "ul_workout_tracker_v2",
+  "ul_workout_tracker_v1"
+];
+
+const memoryStorage = {};
+function safeGetItem(k) {
+  try {
+    if (window.localStorage) return window.localStorage.getItem(k);
+  } catch (e) {}
+  return memoryStorage[k] || null;
+}
+function safeSetItem(k, v) {
+  try {
+    if (window.localStorage) {
+      window.localStorage.setItem(k, v);
+      return;
+    }
+  } catch (e) {}
+  memoryStorage[k] = v;
+}
+function safeRemoveItem(k) {
+  try {
+    if (window.localStorage) window.localStorage.removeItem(k);
+  } catch (e) {}
+  delete memoryStorage[k];
+}
+
+const UPDATED_RULE_MAP = {};
+Object.values(DEFAULT_WORKOUT_PLAN).forEach(dayObj => {
+  dayObj.exercises.forEach(ex => {
+    UPDATED_RULE_MAP[ex.id] = {
+      minRep: ex.minRep,
+      maxRep: ex.maxRep,
+      step: ex.step,
+      focus: ex.focus
+    };
+  });
+});
+
+let migratedFromExisting = false;
+
+function loadAndMigrateState() {
+  let raw = null;
+  for (const k of LEGACY_KEYS) {
+    const val = safeGetItem(k);
+    if (val) {
+      raw = val;
+      break;
+    }
+  }
+
+  if (!raw) {
+    const INITIAL_EMBEDDED_DATA = {"currentWeek": 2, "currentDay": "hetfo", "unit": "kg", "selectedChartEx": "h1", "logs": {"1": {"h1": [{"weight": "55", "reps": "10", "rpe": "", "done": true}, {"weight": "55", "reps": "10", "rpe": "", "done": false}], "h2": [{"weight": "20", "reps": "8", "rpe": "", "done": true}, {"weight": "20", "reps": "10", "rpe": "", "done": true}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h3": [{"weight": "41", "reps": "10", "rpe": "", "done": true}, {"weight": "41", "reps": "9", "rpe": "", "done": true}], "h4": [{"weight": "25", "reps": "10", "rpe": "", "done": true}, {"weight": "25", "reps": "10", "rpe": "", "done": true}, {"weight": "25", "reps": "9", "rpe": "", "done": true}], "h5": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h6": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h7": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h8": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h9": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h10": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h11": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "h12": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs1": [{"weight": "45", "reps": "6", "rpe": "", "done": true}, {"weight": "45", "reps": "6", "rpe": "", "done": true}], "cs2": [{"weight": "55", "reps": "6", "rpe": "", "done": true}, {"weight": "55", "reps": "6", "rpe": "", "done": true}], "cs3": [{"weight": "60", "reps": "8", "rpe": "", "done": true}, {"weight": "60", "reps": "8", "rpe": "", "done": true}], "cs4": [{"weight": "8", "reps": "8", "rpe": "", "done": true}, {"weight": "8", "reps": "9", "rpe": "", "done": true}], "cs5": [{"weight": "6", "reps": "10", "rpe": "", "done": true}, {"weight": "6", "reps": "10", "rpe": "", "done": true}, {"weight": "6", "reps": "10", "rpe": "", "done": true}], "cs6": [{"weight": "8", "reps": "10", "rpe": "", "done": true}, {"weight": "8", "reps": "11", "rpe": "", "done": true}, {"weight": "8", "reps": "10", "rpe": "", "done": true}], "cs7": [{"weight": "15", "reps": "8", "rpe": "", "done": true}, {"weight": "15", "reps": "8", "rpe": "", "done": true}, {"weight": "10", "reps": "10", "rpe": "", "done": true}], "cs8": [{"weight": "5", "reps": "8", "rpe": "", "done": true}, {"weight": "5", "reps": "7", "rpe": "", "done": true}, {"weight": "5", "reps": "6", "rpe": "", "done": true}], "cs9": [{"weight": "12", "reps": "12", "rpe": "", "done": true}, {"weight": "12", "reps": "13", "rpe": "", "done": true}], "cs10": [{"weight": "15", "reps": "7", "rpe": "", "done": true}, {"weight": "15", "reps": "11", "rpe": "", "done": true}, {"weight": "15", "reps": "10", "rpe": "", "done": true}], "cs11": [{"weight": "", "reps": "12", "rpe": "", "done": true}, {"weight": "", "reps": "11", "rpe": "", "done": true}, {"weight": "", "reps": "11", "rpe": "", "done": true}], "cs12": [{"weight": "0", "reps": "10", "rpe": "", "done": true}, {"weight": "0", "reps": "10", "rpe": "", "done": true}, {"weight": "0", "reps": "10", "rpe": "", "done": true}], "cs13": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p1": [{"weight": "7.5", "reps": "8", "rpe": "", "done": true}, {"weight": "7.5", "reps": "9", "rpe": "", "done": true}, {"weight": "7.5", "reps": "0", "rpe": "", "done": true}], "p2": [{"weight": "7.5", "reps": "8", "rpe": "", "done": true}, {"weight": "7.5", "reps": "9", "rpe": "", "done": true}, {"weight": "7.5", "reps": "10", "rpe": "", "done": true}], "p3": [{"weight": "6", "reps": "10", "rpe": "", "done": true}, {"weight": "6", "reps": "11", "rpe": "", "done": true}, {"weight": "6", "reps": "11", "rpe": "", "done": true}], "p4": [{"weight": "7.5", "reps": "8", "rpe": "", "done": true}, {"weight": "7.5", "reps": "10", "rpe": "", "done": true}, {"weight": "7.5", "reps": "1", "rpe": "", "done": true}], "p5": [{"weight": "10", "reps": "8", "rpe": "", "done": true}, {"weight": "10", "reps": "9", "rpe": "", "done": true}, {"weight": "10", "reps": "10", "rpe": "", "done": true}], "p6": [{"weight": "5", "reps": "9", "rpe": "", "done": true}, {"weight": "5", "reps": "8", "rpe": "", "done": true}, {"weight": "5", "reps": "6", "rpe": "", "done": true}], "p7": [{"weight": "6", "reps": "10", "rpe": "", "done": true}, {"weight": "6", "reps": "10", "rpe": "", "done": true}, {"weight": "6", "reps": "11", "rpe": "", "done": true}], "p8": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p9": [{"weight": "15", "reps": "10", "rpe": "", "done": true}, {"weight": "15", "reps": "12", "rpe": "", "done": true}, {"weight": "15", "reps": "12", "rpe": "", "done": true}], "p10": [{"weight": "", "reps": "10", "rpe": "", "done": true}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p11": [{"weight": "0", "reps": "10", "rpe": "", "done": true}, {"weight": "0", "reps": "12", "rpe": "", "done": true}, {"weight": "0", "reps": "12", "rpe": "", "done": true}], "p12": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k1": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k2": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k3": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k4": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k5": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k6": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k7": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k8": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k9": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k10": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k11": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}]}, "2": {"h1": [{"weight": "57", "reps": "8", "rpe": "", "done": true}, {"weight": "57", "reps": "7", "rpe": "", "done": true}], "h2": [{"weight": "30", "reps": "10", "rpe": "", "done": true}, {"weight": "40", "reps": "8", "rpe": "", "done": true}, {"weight": "40", "reps": "6", "rpe": "", "done": true}], "h3": [{"weight": "43", "reps": "6", "rpe": "", "done": true}, {"weight": "43", "reps": "6", "rpe": "", "done": true}], "h4": [{"weight": "25", "reps": "10", "rpe": "", "done": true}, {"weight": "25", "reps": "10", "rpe": "", "done": true}, {"weight": "25", "reps": "9", "rpe": "", "done": true}], "h5": [{"weight": "8", "reps": "9", "rpe": "", "done": true}, {"weight": "8", "reps": "8", "rpe": "", "done": true}, {"weight": "8", "reps": "10", "rpe": "", "done": true}], "h6": [{"weight": "8", "reps": "9", "rpe": "", "done": true}, {"weight": "8", "reps": "9", "rpe": "", "done": true}, {"weight": "8", "reps": "9", "rpe": "", "done": true}], "h7": [{"weight": "15", "reps": "8", "rpe": "", "done": true}, {"weight": "15", "reps": "5", "rpe": "", "done": true}, {"weight": "10", "reps": "11", "rpe": "", "done": true}], "h8": [{"weight": "30", "reps": "9", "rpe": "", "done": true}, {"weight": "30", "reps": "8", "rpe": "", "done": true}, {"weight": "30", "reps": "9", "rpe": "", "done": true}], "h9": [{"weight": "15", "reps": "11", "rpe": "", "done": true}, {"weight": "15", "reps": "12", "rpe": "", "done": true}, {"weight": "15", "reps": "11", "rpe": "", "done": true}], "h10": [{"weight": "0", "reps": "12", "rpe": "", "done": true}, {"weight": "0", "reps": "12", "rpe": "", "done": true}, {"weight": "0", "reps": "12", "rpe": "", "done": true}], "h11": [{"weight": "0", "reps": "11", "rpe": "", "done": true}, {"weight": "0", "reps": "12", "rpe": "", "done": true}, {"weight": "0", "reps": "12", "rpe": "", "done": true}], "h12": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k1": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k2": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k3": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k4": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k5": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k6": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k7": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k8": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k9": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k10": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "k11": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs1": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs2": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs3": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs4": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs5": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs6": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs7": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs8": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs9": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs10": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs11": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs12": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "cs13": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p1": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p2": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p3": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p4": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p5": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p6": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p7": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p9": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p10": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p11": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}], "p12": [{"weight": "", "reps": "", "rpe": "", "done": false}, {"weight": "", "reps": "", "rpe": "", "done": false}]}}, "notes": {}, "checkins": {}, "plan": {"hetfo": {"tab": "Hétfő", "title": "Hétfő: Upper 1", "subtitle": "Mell, Hát & Bicepsz (Hosszú + Rövid fej)", "exercises": [{"id": "h1", "block": "Főblokk", "name": "Barbell Bench Press", "focus": "Mell alap (+2.5 kg lépcső)", "sets": 2, "minRep": 6, "maxRep": 8, "step": 2.5}, {"id": "h2", "block": "Főblokk", "name": "Lat Pulldowns (vagy Húzódzkodás)", "focus": "Hát szélesség (Gép/Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "h3", "block": "Főblokk", "name": "Chest-Supported Dumbbell Row", "focus": "Hát vastagság", "sets": 2, "minRep": 6, "maxRep": 8, "step": 2}, {"id": "h4", "block": "Főblokk", "name": "Tárogató (Dumbbell Flyes)", "focus": "Mell tárogatás", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "h5", "block": "Főblokk", "name": "Overhead Dumbbell Press (Arnold press)", "focus": "Váll nyomás", "sets": 3, "minRep": 6, "maxRep": 12, "step": 2}, {"id": "h6", "block": "🔵 Bicepsz-Blokk 1", "name": "Incline Dumbbell Curls (Döntött pados)", "focus": "Bicepsz hosszú fej", "sets": 3, "minRep": 8, "maxRep": 10, "step": 2}, {"id": "h7", "block": "🔵 Bicepsz-Blokk 1", "name": "Bicepsz Masina (Preacher curl jellegű)", "focus": "Bicepsz rövid fej (Gép +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "h8", "block": "🔵 Bicepsz-Blokk 1", "name": "JM Press", "focus": "Tricepsz", "sets": 3, "minRep": 6, "maxRep": 8, "step": 2.5}, {"id": "h9", "block": "🔴 Has-Blokk", "name": "Ab Cable Crunches", "focus": "Has felső (Kábel +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "h10", "block": "🔴 Has-Blokk", "name": "Lábemelés levegőben", "focus": "Has (alsó)", "sets": 3, "minRep": 12, "maxRep": 15, "step": 0}, {"id": "h11", "block": "🔴 Has-Blokk", "name": "Ab Wheel Rollouts", "focus": "Core stabilitás", "sets": 3, "minRep": 10, "maxRep": 12, "step": 0}, {"id": "h12", "block": "🔴 Has-Blokk", "name": "Deadhang (hasra húzással)", "focus": "Fogáserő / Core (mp vagy rep)", "sets": 2, "minRep": 30, "maxRep": 45, "step": 0}]}, "kedd": {"tab": "Kedd", "title": "Kedd: Lower (Láb Nap)", "subtitle": "Kvadricepsz, Combhajlító, Vádli & Alkar", "exercises": [{"id": "k1", "block": "Láb Főblokk", "name": "Barbell Back Squat vagy Goblet Squat", "focus": "Kvadricepsz / Teljes láb", "sets": 2, "minRep": 6, "maxRep": 8, "step": 5}, {"id": "k2", "block": "Láb Főblokk", "name": "Barbell vagy DB Romanian Deadlifts (RDLs)", "focus": "Combhajlító / Farizom", "sets": 2, "minRep": 6, "maxRep": 8, "step": 5}, {"id": "k3", "block": "Láb Főblokk", "name": "Dumbbell Bulgarian Split Squats", "focus": "Egykezes láb / Farizom", "sets": 2, "minRep": 6, "maxRep": 8, "step": 2}, {"id": "k4", "block": "Láb Kiegészítő", "name": "Heel-Elevated Goblet Squats", "focus": "Kvadricepsz izoláció", "sets": 2, "minRep": 10, "maxRep": 12, "step": 2}, {"id": "k5", "block": "Láb Kiegészítő", "name": "Dumbbell Hamstring Curls", "focus": "Combhajlító", "sets": 2, "minRep": 10, "maxRep": 12, "step": 2}, {"id": "k6", "block": "Láb Kiegészítő", "name": "Standing Calf Raises", "focus": "Vádli (Gép +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "k7", "block": "Láb Kiegészítő", "name": "Alkar / Köteles Hammer Curls", "focus": "Alkar / Brachioradialis (Kábel +5 kg)", "sets": 2, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "k8", "block": "🔴 Has-Blokk", "name": "Ab Cable Crunches", "focus": "Has felső (Kábel +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "k9", "block": "🔴 Has-Blokk", "name": "Lábemelés levegőben", "focus": "Has (alsó)", "sets": 3, "minRep": 12, "maxRep": 15, "step": 0}, {"id": "k10", "block": "🔴 Has-Blokk", "name": "Ab Wheel Rollouts", "focus": "Core stabilitás", "sets": 3, "minRep": 10, "maxRep": 12, "step": 0}, {"id": "k11", "block": "🔴 Has-Blokk", "name": "Deadhang", "focus": "Fogáserő / Nyújtás", "sets": 2, "minRep": 30, "maxRep": 45, "step": 0}]}, "csutortok": {"tab": "Csüt.", "title": "Csütörtök: Upper 2", "subtitle": "Mell fókusz 2. kör + Váll, Hát & Bicepsz", "exercises": [{"id": "cs1", "block": "Főblokk", "name": "Incline Dumbbell Bench Press", "focus": "Mell fókusz (Felső rész)", "sets": 2, "minRep": 6, "maxRep": 8, "step": 2}, {"id": "cs2", "block": "Főblokk", "name": "bench press", "focus": "Mell fókusz (Gép +5 kg)", "sets": 2, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "cs3", "block": "Főblokk", "name": "Seated Cable Rows (neutral/close grip)", "focus": "Hát közép (Kábel +5 kg)", "sets": 2, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "cs4", "block": "Főblokk", "name": "Seated Dumbbell Shoulder Press", "focus": "Váll", "sets": 2, "minRep": 8, "maxRep": 10, "step": 2}, {"id": "cs5", "block": "Főblokk", "name": "Lateral Raises", "focus": "Oldalsó váll (Kábel +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "cs6", "block": "🔵 Bicepsz-Blokk 2", "name": "Hammer Curls (térdnek támasztva, ülve)", "focus": "Brachialis vastagság", "sets": 3, "minRep": 8, "maxRep": 10, "step": 2}, {"id": "cs7", "block": "🔵 Bicepsz-Blokk 2", "name": "Bicepsz Masina (vagy álló egyenes rúdas)", "focus": "Bicepsz hosszú fej (Gép +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "cs8", "block": "🔵 Bicepsz-Blokk 2", "name": "egykezes tricepsz lenyomas/overhead tricep extension", "focus": "Tricepsz hosszú fej (Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "cs9", "block": "🔵 Bicepsz-Blokk 2", "name": "Seated Wrist Curls (Alkar hajlítás)", "focus": "Alkar belső", "sets": 2, "minRep": 12, "maxRep": 15, "step": 2}, {"id": "cs10", "block": "🔴 Has-Blokk", "name": "Ab Cable Crunches", "focus": "Has felső (Kábel +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "cs11", "block": "🔴 Has-Blokk", "name": "Lábemelés levegőben/abswing", "focus": "Has (alsó)", "sets": 3, "minRep": 12, "maxRep": 15, "step": 0}, {"id": "cs12", "block": "🔴 Has-Blokk", "name": "Ab Wheel Rollouts", "focus": "Core stabilitás", "sets": 3, "minRep": 10, "maxRep": 12, "step": 0}, {"id": "cs13", "block": "🔴 Has-Blokk", "name": "Deadhang", "focus": "Fogáserő", "sets": 2, "minRep": 30, "maxRep": 45, "step": 0}]}, "pentek": {"tab": "Péntek", "title": "Péntek: Upper 3", "subtitle": "Mell 3. kör / Crossover & Pullovers + Bicepsz", "exercises": [{"id": "p1", "block": "Főblokk", "name": "Alsó Csigás Crossover (vagy Dips)", "focus": "Mell alsó-közép 3. kör (Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 2.5}, {"id": "p2", "block": "Főblokk", "name": "Cable Pullovers", "focus": "Mell tágítás & Hát (Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "p3", "block": "Főblokk", "name": "Lateral Raises", "focus": "Oldalsó váll (Kábel +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 2.5}, {"id": "p4", "block": "🔵 Bicepsz-Blokk 3", "name": "Bicep Curls (alacsony csigarol)", "focus": "Rövid fej 2. kör (Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "p5", "block": "🔵 Bicepsz-Blokk 3", "name": "Köteles Kalapács / Hammer Curls csigáról", "focus": "Brachialis 2. kör (Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "p6", "block": "🔵 Bicepsz-Blokk 3", "name": "egykezes tricepsz lenyomas", "focus": "Tricepsz laterális fej (Kábel +5 kg)", "sets": 3, "minRep": 8, "maxRep": 12, "step": 5}, {"id": "p7", "block": "🔵 Bicepsz-Blokk 3", "name": "Reverse Wrist Curls (Alkar feszítés)", "focus": "Alkar külső", "sets": 3, "minRep": 12, "maxRep": 15, "step": 2}, {"id": "p9", "block": "🔴 Has-Blokk", "name": "Ab Cable Crunches", "focus": "Has felső (Kábel +5 kg)", "sets": 3, "minRep": 10, "maxRep": 15, "step": 5}, {"id": "p10", "block": "🔴 Has-Blokk", "name": "Lábemelés levegőben/abswing", "focus": "Has (alsó)", "sets": 3, "minRep": 12, "maxRep": 15, "step": 0}, {"id": "p11", "block": "🔴 Has-Blokk", "name": "Ab Wheel Rollouts", "focus": "Core stabilitás", "sets": 3, "minRep": 10, "maxRep": 12, "step": 0}, {"id": "p12", "block": "🔴 Has-Blokk", "name": "Deadhang", "focus": "Fogáserő", "sets": 2, "minRep": 30, "maxRep": 45, "step": 0}]}}, "rulesAppliedV5": true};
+    migratedFromExisting = true;
+    return JSON.parse(JSON.stringify(INITIAL_EMBEDDED_DATA));
+  }
+
+  let parsed = JSON.parse(raw);
+  if (!parsed.plan) {
+    parsed.plan = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_PLAN));
+  }
+
+  if (!parsed.rulesAppliedV5) {
+    Object.values(parsed.plan).forEach(dayObj => {
+      dayObj.exercises.forEach(ex => {
+        if (UPDATED_RULE_MAP[ex.id]) {
+          ex.minRep = UPDATED_RULE_MAP[ex.id].minRep;
+          ex.maxRep = UPDATED_RULE_MAP[ex.id].maxRep;
+          ex.step = UPDATED_RULE_MAP[ex.id].step;
+          ex.focus = UPDATED_RULE_MAP[ex.id].focus;
+        }
+      });
+    });
+    parsed.rulesAppliedV5 = true;
+  }
+
+  if (Object.keys(parsed.logs || {}).length > 0) {
+    migratedFromExisting = true;
+  }
+
+  return Object.assign({
+    currentWeek: 1,
+    currentDay: "hetfo",
+    unit: "kg",
+    selectedChartEx: "h1",
+    logs: {},
+    notes: {},
+    checkins: {}
+  }, parsed);
+}
+
+let state = loadAndMigrateState();
+
+function saveState() {
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+saveState();
+
+function displayWeight(kgVal) {
+  const num = parseFloat(kgVal);
+  if (isNaN(num)) return "";
+  return state.unit === "lbs" ? (num * 2.20462).toFixed(1) : num.toString();
+}
+
+function parseInputWeightToKg(inputVal) {
+  const num = parseFloat(inputVal);
+  if (isNaN(num)) return "";
+  const kg = state.unit === "lbs" ? num / 2.20462 : num;
+  return (Math.round(kg * 100) / 100).toString();
+}
+
+function formatStep(stepKg) {
+  if (!stepKg) return "";
+  if (state.unit === "lbs") {
+    return `${(stepKg * 2.20462).toFixed(1)} lbs`;
+  }
+  return `+${stepKg} kg`;
+}
+
+function getTargetText(ex) {
+  if (ex.minRep === ex.maxRep) return `${ex.sets} × ${ex.minRep}`;
+  return `${ex.sets} × ${ex.minRep}–${ex.maxRep}`;
+}
+
+function getExerciseLog(week, ex) {
+  if (!state.logs[week]) state.logs[week] = {};
+  if (!state.logs[week][ex.id]) {
+    state.logs[week][ex.id] = Array.from({ length: ex.sets }, () => ({
+      weight: "",
+      reps: "",
+      rpe: "",
+      done: false
+    }));
+  }
+  while (state.logs[week][ex.id].length < ex.sets) {
+    state.logs[week][ex.id].push({ weight: "", reps: "", rpe: "", done: false });
+  }
+  if (state.logs[week][ex.id].length > ex.sets) {
+    state.logs[week][ex.id] = state.logs[week][ex.id].slice(0, ex.sets);
+  }
+  return state.logs[week][ex.id];
+}
+
+function normalizeExerciseName(name) {
+  return String(name || "")
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z0-9áéíóöőúüű]+/g, " ")
+    .trim();
+}
+
+function logHasData(logArr) {
+  if (!Array.isArray(logArr)) return false;
+  return logArr.some(s =>
+    (s.weight !== "" && s.weight !== null && !isNaN(Number(s.weight)) && Number(s.weight) > 0) ||
+    (s.reps !== "" && s.reps !== null && !isNaN(Number(s.reps)) && Number(s.reps) > 0)
+  );
+}
+
+function findMostRecentExercisePerformance(targetWeek, targetDayKey, targetEx) {
+  const targetDayIdx = DAY_ORDER.indexOf(targetDayKey);
+  const normTarget = normalizeExerciseName(targetEx.name);
+
+  for (let wk = targetWeek; wk >= 1; wk--) {
+    const startDayIdx = (wk === targetWeek) ? (targetDayIdx - 1) : (DAY_ORDER.length - 1);
+    for (let dIdx = startDayIdx; dIdx >= 0; dIdx--) {
+      const dk = DAY_ORDER[dIdx];
+      const dayObj = state.plan[dk];
+      if (!dayObj || !dayObj.exercises) continue;
+
+      let matchedEx = dayObj.exercises.find(e => e.id === targetEx.id);
+      if (!matchedEx) {
+        matchedEx = dayObj.exercises.find(e => normalizeExerciseName(e.name) === normTarget);
+      }
+      if (!matchedEx) continue;
+
+      const candidateLog = state.logs[wk]?.[matchedEx.id];
+      if (logHasData(candidateLog)) {
+        const label = (wk === targetWeek)
+          ? `${dayObj.tab} (${wk}. hét)`
+          : `${wk}. hét, ${dayObj.tab}`;
+        return {
+          week: wk,
+          dayKey: dk,
+          dayTab: dayObj.tab,
+          label: label,
+          isSameWeek: wk === targetWeek,
+          log: candidateLog
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function estimateE1RM(weightKg, reps) {
+  if (!weightKg || !reps || reps <= 0) return 0;
+  if (reps === 1) return weightKg;
+  return Math.round(weightKg * (1 + reps / 30) * 10) / 10;
+}
+
+function checkReadyForWeightIncrease(logArr, ex) {
+  if (!ex.step || ex.step <= 0) return false;
+  if (!logArr || logArr.length === 0) return false;
+  const allFilled = logArr.every(s => s.weight !== "" && Number(s.weight) > 0 && s.reps !== "" && Number(s.reps) > 0);
+  if (!allFilled) return false;
+  return logArr.every(s => Number(s.reps) >= ex.maxRep);
+}
+
+function checkReadyForStaggeredIncrease(logArr, ex) {
+  if (!ex.step || ex.step < 5) return false;
+  if (checkReadyForWeightIncrease(logArr, ex)) return false;
+  if (!logArr || logArr.length < 2) return false;
+  const allFilled = logArr.every(s => s.weight !== "" && Number(s.weight) > 0 && s.reps !== "" && Number(s.reps) > 0);
+  if (!allFilled) return false;
+  const threshold = Math.max(ex.minRep, ex.maxRep - 2);
+  return logArr.every(s => Number(s.reps) >= threshold);
+}
+
+function toggleUnit() {
+  state.unit = state.unit === "kg" ? "lbs" : "kg";
+  saveState();
+  document.getElementById("unitBtn").textContent = state.unit;
+  render();
+}
+
+function initUI() {
+  document.getElementById("unitBtn").textContent = state.unit;
+  const weekSelect = document.getElementById("weekSelect");
+  weekSelect.innerHTML = "";
+  for (let w = 1; w <= 12; w++) {
+    const opt = document.createElement("option");
+    opt.value = w;
+    opt.textContent = `${w}. Hét`;
+    if (w === state.currentWeek) opt.selected = true;
+    weekSelect.appendChild(opt);
+  }
+  weekSelect.onchange = (e) => {
+    state.currentWeek = Number(e.target.value);
+    saveState();
+    render();
+  };
+
+  renderTabs();
+  render();
+}
+
+function renderTabs() {
+  const tabsContainer = document.getElementById("dayTabs");
+  tabsContainer.innerHTML = "";
+  const tabs = [
+    { key: "hetfo", label: "Hétfő" },
+    { key: "kedd", label: "Kedd" },
+    { key: "csutortok", label: "Csüt." },
+    { key: "pentek", label: "Péntek" },
+    { key: "stats", label: "📈 Grafikon & PR" }
+  ];
+
+  tabs.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = `day-tab ${state.currentDay === t.key ? "active" : ""}`;
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      state.currentDay = t.key;
+      saveState();
+      renderTabs();
+      render();
+    };
+    tabsContainer.appendChild(btn);
+  });
+}
+
+function updateSet(exId, setIdx, field, value) {
+  const dayData = state.plan[state.currentDay];
+  const ex = dayData.exercises.find(e => e.id === exId);
+  const log = getExerciseLog(state.currentWeek, ex);
+  if (field === "weight") {
+    log[setIdx].weight = value === "" ? "" : parseInputWeightToKg(value);
+  } else {
+    log[setIdx][field] = value;
+  }
+  saveState();
+  render();
+}
+
+function changeSetCount(exId, delta) {
+  const dayData = state.plan[state.currentDay];
+  const ex = dayData.exercises.find(e => e.id === exId);
+  if (!ex) return;
+  const nextSets = ex.sets + delta;
+  if (nextSets < 1 || nextSets > 10) return;
+  ex.sets = nextSets;
+  saveState();
+  render();
+}
+
+function updateNote(exId, val) {
+  if (!state.notes[state.currentWeek]) state.notes[state.currentWeek] = {};
+  state.notes[state.currentWeek][exId] = val;
+  saveState();
+}
+
+function copyMostRecentSession(exId, mode = "auto") {
+  const dayData = state.plan[state.currentDay];
+  const ex = dayData.exercises.find(e => e.id === exId);
+  if (!ex) return;
+
+  const recent = findMostRecentExercisePerformance(state.currentWeek, state.currentDay, ex);
+  if (!recent) return;
+
+  const prevLog = recent.log;
+  const currLog = getExerciseLog(state.currentWeek, ex);
+  const prevReady = checkReadyForWeightIncrease(prevLog, ex);
+  const prevStagger = checkReadyForStaggeredIncrease(prevLog, ex);
+  const inc = ex.step || 2.5;
+
+  currLog.forEach((cSet, idx) => {
+    const srcSet = prevLog[idx] || prevLog[prevLog.length - 1];
+    if (!srcSet) return;
+    const hasWt = srcSet.weight !== "" && !isNaN(Number(srcSet.weight)) && Number(srcSet.weight) > 0;
+
+    if ((mode === "full" || (mode === "auto" && prevReady)) && hasWt) {
+      cSet.weight = (Number(srcSet.weight) + inc).toString();
+      cSet.reps = ex.minRep.toString();
+    } else if ((mode === "stagger" || (mode === "auto" && prevStagger)) && hasWt) {
+      if (idx === 0) {
+        cSet.weight = (Number(srcSet.weight) + inc).toString();
+        cSet.reps = ex.minRep.toString();
+      } else {
+        cSet.weight = srcSet.weight;
+        cSet.reps = srcSet.reps;
+      }
+    } else {
+      cSet.weight = srcSet.weight;
+      cSet.reps = srcSet.reps;
+    }
+    cSet.rpe = "";
+    cSet.done = false;
+  });
+
+  saveState();
+  render();
+}
+
+function openExModal(exId = null) {
+  const modal = document.getElementById("exModal");
+  if (exId) {
+    const dayData = state.plan[state.currentDay];
+    const ex = dayData.exercises.find(e => e.id === exId);
+    document.getElementById("modalTitle").textContent = "Gyakorlat szerkesztése";
+    document.getElementById("editExId").value = ex.id;
+    document.getElementById("editExBlock").value = ex.block;
+    document.getElementById("editExName").value = ex.name;
+    document.getElementById("editExFocus").value = ex.focus;
+    document.getElementById("editExSets").value = ex.sets;
+    document.getElementById("editExMinRep").value = ex.minRep;
+    document.getElementById("editExMaxRep").value = ex.maxRep;
+    document.getElementById("editExStep").value = ex.step;
+  } else {
+    document.getElementById("modalTitle").textContent = "Új gyakorlat hozzáadása";
+    document.getElementById("editExId").value = "";
+    document.getElementById("editExBlock").value = "Kiegészítő blokk";
+    document.getElementById("editExName").value = "";
+    document.getElementById("editExFocus").value = "";
+    document.getElementById("editExSets").value = 3;
+    document.getElementById("editExMinRep").value = 8;
+    document.getElementById("editExMaxRep").value = 12;
+    document.getElementById("editExStep").value = 5.0;
+  }
+  modal.classList.add("open");
+}
+
+function closeExModal() {
+  document.getElementById("exModal").classList.remove("open");
+}
+
+function saveExModal() {
+  const id = document.getElementById("editExId").value;
+  const block = document.getElementById("editExBlock").value.trim() || "Főblokk";
+  const name = document.getElementById("editExName").value.trim();
+  const focus = document.getElementById("editExFocus").value.trim();
+  const sets = Math.max(1, Math.min(10, parseInt(document.getElementById("editExSets").value) || 3));
+  const minRep = Math.max(1, parseInt(document.getElementById("editExMinRep").value) || 8);
+  const maxRep = Math.max(minRep, parseInt(document.getElementById("editExMaxRep").value) || 12);
+  const step = Math.max(0, parseFloat(document.getElementById("editExStep").value) || 0);
+
+  if (!name) {
+    alert("Add meg a gyakorlat nevét!");
+    return;
+  }
+
+  const dayData = state.plan[state.currentDay];
+  if (id) {
+    const ex = dayData.exercises.find(e => e.id === id);
+    if (ex) {
+      ex.block = block;
+      ex.name = name;
+      ex.focus = focus;
+      ex.sets = sets;
+      ex.minRep = minRep;
+      ex.maxRep = maxRep;
+      ex.step = step;
+    }
+  } else {
+    const newId = "custom_" + Date.now();
+    dayData.exercises.push({ id: newId, block, name, focus, sets, minRep, maxRep, step });
+  }
+
+  saveState();
+  closeExModal();
+  render();
+}
+
+function deleteExercise(exId) {
+  if (!confirm("Biztosan törlöd ezt a gyakorlatot az edzésnapról?")) return;
+  const dayData = state.plan[state.currentDay];
+  dayData.exercises = dayData.exercises.filter(e => e.id !== exId);
+  saveState();
+  render();
+}
+
+function getDayVolumeKg(dayKey, week) {
+  const dayData = state.plan[dayKey];
+  if (!dayData) return 0;
+  let vol = 0;
+  dayData.exercises.forEach(ex => {
+    const log = state.logs[week]?.[ex.id] || [];
+    log.forEach(s => {
+      vol += (parseFloat(s.weight) || 0) * (parseInt(s.reps) || 0);
+    });
+  });
+  return vol;
+}
+
+function formatSetSummary(s) {
+  const w = parseFloat(s.weight);
+  const r = parseInt(s.reps);
+  if (!isNaN(w) && w > 0) {
+    return `${displayWeight(w)}${state.unit}×${r || 0}`;
+  }
+  return `${r || 0} rep`;
+}
+
+function render() {
+  const main = document.getElementById("appMain");
+  if (state.currentDay === "stats") {
+    renderStats(main);
+    return;
+  }
+
+  const dayData = state.plan[state.currentDay];
+  const week = state.currentWeek;
+
+  let totalVolKg = 0;
+  let completedSets = 0;
+  let totalSets = 0;
+
+  dayData.exercises.forEach(ex => {
+    const log = getExerciseLog(week, ex);
+    totalSets += ex.sets;
+    log.forEach(s => {
+      const w = parseFloat(s.weight) || 0;
+      const r = parseInt(s.reps) || 0;
+      totalVolKg += w * r;
+      if (s.done) completedSets++;
+    });
+  });
+
+  const shownVol = state.unit === "lbs" ? Math.round(totalVolKg * 2.20462) : Math.round(totalVolKg);
+
+  let html = "";
+  if (migratedFromExisting) {
+    html += `
+      <div class="migration-note">
+        ✅ <strong>Adataid (1–2. hét + egyéni edzésterv) betöltve!</strong> Minden gyakorlatnál látszik a legutóbbi teljesítményed (akár keddről péntekre is), és az átláthatóbb kártyák is aktívak.
+      </div>
+    `;
+    migratedFromExisting = false;
+  }
+
+  html += `
+    <div class="day-banner">
+      <div>
+        <h2>${dayData.title}</h2>
+        <p>${dayData.subtitle}</p>
+      </div>
+      <div class="stats-pill">
+        Volumen: <span>${shownVol.toLocaleString("hu-HU")} ${state.unit}</span> &nbsp;|&nbsp; Szett: <span>${completedSets}/${totalSets}</span>
+      </div>
+    </div>
+  `;
+
+  let lastBlock = "";
+  dayData.exercises.forEach(ex => {
+    if (ex.block !== lastBlock) {
+      html += `<div class="block-header-row"><div class="block-title">${ex.block}</div></div>`;
+      lastBlock = ex.block;
+    }
+
+    const log = getExerciseLog(week, ex);
+    const isLevelUp = checkReadyForWeightIncrease(log, ex);
+    const isStaggerReady = checkReadyForStaggeredIncrease(log, ex);
+    const noteText = state.notes[week]?.[ex.id] || "";
+
+    let bestSetE1rm = 0;
+    log.forEach(s => {
+      const e = estimateE1RM(parseFloat(s.weight) || 0, parseInt(s.reps) || 0);
+      if (e > bestSetE1rm) bestSetE1rm = e;
+    });
+    const shownE1rm = state.unit === "lbs" ? (bestSetE1rm * 2.20462).toFixed(1) : bestSetE1rm.toFixed(1);
+
+    const recent = findMostRecentExercisePerformance(week, state.currentDay, ex);
+    let prevHtml = "";
+    if (recent) {
+      const prevLog = recent.log;
+      const prevReady = checkReadyForWeightIncrease(prevLog, ex);
+      const prevStagger = checkReadyForStaggeredIncrease(prevLog, ex);
+      const stepLabel = formatStep(ex.step || 2.5);
+      const summary = prevLog.map(s => formatSetSummary(s)).join(" | ");
+
+      let actionBtnHtml = `<button class="copy-prev-btn" onclick="copyMostRecentSession('${ex.id}', 'same')">Átvétel</button>`;
+      if (prevReady) {
+        actionBtnHtml = `<button class="copy-prev-btn" onclick="copyMostRecentSession('${ex.id}', 'full')">Átvétel ${stepLabel}</button>`;
+      } else if (prevStagger) {
+        actionBtnHtml = `<button class="copy-prev-btn stagger" onclick="copyMostRecentSession('${ex.id}', 'stagger')">1. szett ${stepLabel}</button>`;
+      }
+
+      prevHtml = `
+        <div class="ex-meta-strip">
+          <span>Előző (<span class="source-tag">${recent.label}</span>): <strong>${summary}</strong> ${prevReady ? "🔥" : (prevStagger ? "⚡" : "")}</span>
+          ${actionBtnHtml}
+        </div>
+      `;
+    }
+
+    let setsHtml = "";
+    log.forEach((s, idx) => {
+      const prevSet = recent?.log?.[idx];
+      const hasPrevSet = prevSet && ((parseFloat(prevSet.weight) > 0) || (parseInt(prevSet.reps) > 0));
+      const inlineHintHtml = hasPrevSet
+        ? `<div class="prev-inline-hint">Előző: ${formatSetSummary(prevSet)}</div>`
+        : "";
+
+      setsHtml += `
+        <div class="set-row ${s.done ? "done" : ""}">
+          <div>
+            <div class="set-label">${idx + 1}. szett</div>
+            ${inlineHintHtml}
+          </div>
+          <div class="input-wrap">
+            <input type="number" step="0.5" inputmode="decimal" placeholder="${prevSet && prevSet.weight ? displayWeight(prevSet.weight) : 'Súly'}" value="${displayWeight(s.weight)}"
+              onchange="updateSet('${ex.id}', ${idx}, 'weight', this.value)" />
+            <span class="input-unit">${state.unit}</span>
+          </div>
+          <div class="input-wrap">
+            <input type="number" inputmode="numeric" placeholder="${prevSet && prevSet.reps ? prevSet.reps : 'Rep'}" value="${s.reps}"
+              onchange="updateSet('${ex.id}', ${idx}, 'reps', this.value)" />
+            <span class="input-unit">rep</span>
+          </div>
+          <select class="rpe-select" title="RPE (erőkifejtés 6-10)" onchange="updateSet('${ex.id}', ${idx}, 'rpe', this.value)">
+            <option value="" ${s.rpe === "" ? "selected" : ""}>RPE</option>
+            ${[6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10].map(v => `<option value="${v}" ${String(s.rpe) === String(v) ? "selected" : ""}>@${v}</option>`).join("")}
+          </select>
+          <button class="check-btn ${s.done ? "checked" : ""}"
+            onclick="updateSet('${ex.id}', ${idx}, 'done', ${!s.done}); if(${!s.done}) startTimer(120);">
+            ✓
+          </button>
+        </div>
+      `;
+    });
+
+    let badgeHtml = `<span class="badge badge-target">Cél: ${getTargetText(ex)}</span>`;
+    if (isLevelUp) {
+      badgeHtml = `<span class="badge badge-levelup">🚀 ${formatStep(ex.step)}!</span>`;
+    } else if (isStaggerReady) {
+      badgeHtml = `<span class="badge badge-stagger">⚡ 1. szett ${formatStep(ex.step)}</span>`;
+    }
+
+    html += `
+      <div class="exercise-card ${isLevelUp ? "level-up" : (isStaggerReady ? "stagger-ready" : "")}">
+        <div class="ex-header">
+          <div class="ex-title-area">
+            <div class="ex-name">${ex.name}</div>
+          </div>
+          <div class="ex-actions">
+            ${badgeHtml}
+            <button class="icon-btn" title="Szerkesztés" onclick="openExModal('${ex.id}')">✏️</button>
+            <button class="icon-btn del" title="Törlés" onclick="deleteExercise('${ex.id}')">🗑️</button>
+          </div>
+        </div>
+        <div class="ex-focus">${ex.focus}${bestSetE1rm > 0 ? ` • Becsült 1RM: <strong>${shownE1rm} ${state.unit}</strong>` : ""}</div>
+        ${prevHtml}
+        <div class="sets-grid">${setsHtml}</div>
+        <div class="set-manage-row">
+          <button class="mini-link-btn" onclick="changeSetCount('${ex.id}', 1)">+ Szett hozzáadása</button>
+          ${ex.sets > 1 ? `<button class="mini-link-btn" onclick="changeSetCount('${ex.id}', -1)">− Utolsó szett törlése</button>` : ""}
+        </div>
+        <input class="note-input" type="text" placeholder="Jegyzet (pl. ülésmagasság, fogás, könyökérzet...)" value="${noteText.replace(/"/g, "&quot;")}"
+          onchange="updateNote('${ex.id}', this.value)" />
+        ${isLevelUp ? `
+          <div class="levelup-banner">
+            <span>🏆</span>
+            <div><strong>Teljes Double Progression kész!</strong> Minden sorozatban megvan a(z) ${ex.maxRep} ismétlés. Következő alkalommal emelj <strong>${formatStep(ex.step)}</strong>-ot minden szettben, és indulj újra ${ex.minRep} ismétlésről!</div>
+          </div>
+        ` : (isStaggerReady ? `
+          <div class="stagger-banner">
+            <span>⚡</span>
+            <div><strong>Lépcsőzetes +5 kg opció:</strong> Már erős vagy ezen a súlyon (${Math.max(ex.minRep, ex.maxRep - 2)}+ rep minden szettben). Ha az azonnali teljes emelés sok, következő alkalommal az <strong>1. szettet emeld ${formatStep(ex.step)}-mal</strong> (${ex.minRep} rep), a többi szettet tartsd a jelenlegi súlyon!</div>
+          </div>
+        ` : "")}
+      </div>
+    `;
+  });
+
+  html += `<button class="add-ex-btn" onclick="openExModal()">+ Új gyakorlat hozzáadása ehhez a naphoz</button>`;
+  main.innerHTML = html;
+}
+
+function updateCheckin(field, value) {
+  const w = state.currentWeek;
+  if (!state.checkins[w]) state.checkins[w] = { bw: "", sleep: "", energy: "" };
+  state.checkins[w][field] = value;
+  saveState();
+  render();
+}
+
+function buildSvgLineChart(points, unitLabel, color = "#38bdf8", emptyMsg = "Még nincs elegendő adat a grafikonhoz.") {
+  const valid = points.filter(p => p.val !== null && p.val > 0);
+  if (valid.length === 0) {
+    return `<div style="padding:24px; text-align:center; color:var(--muted); font-size:0.8rem;">${emptyMsg}</div>`;
+  }
+
+  const width = 600;
+  const height = 190;
+  const padL = 46;
+  const padR = 20;
+  const padT = 22;
+  const padB = 30;
+  const chartW = width - padL - padR;
+  const chartH = height - padT - padB;
+
+  const vals = valid.map(p => p.val);
+  let minV = Math.min(...vals);
+  let maxV = Math.max(...vals);
+  if (minV === maxV) {
+    minV = Math.max(0, minV - 5);
+    maxV = maxV + 5;
+  } else {
+    const pad = (maxV - minV) * 0.15;
+    minV = Math.max(0, minV - pad);
+    maxV = maxV + pad;
+  }
+
+  const xStep = points.length > 1 ? chartW / (points.length - 1) : chartW / 2;
+
+  let gridSvg = "";
+  for (let i = 0; i <= 2; i++) {
+    const ratio = i / 2;
+    const y = padT + chartH - ratio * chartH;
+    const val = minV + ratio * (maxV - minV);
+    const label = val >= 1000 ? (val / 1000).toFixed(1) + "k" : val.toFixed(1);
+    gridSvg += `
+      <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3" stroke-width="1" />
+      <text x="${padL - 6}" y="${y + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${label}</text>
+    `;
+  }
+
+  let xLabelsSvg = "";
+  points.forEach((p, idx) => {
+    const x = padL + (points.length > 1 ? idx * xStep : chartW / 2);
+    xLabelsSvg += `<text x="${x}" y="${height - 8}" fill="#94a3b8" font-size="11" text-anchor="middle">${p.label}</text>`;
+  });
+
+  let pathD = "";
+  let dotsSvg = "";
+  points.forEach((p, idx) => {
+    if (p.val === null || p.val <= 0) return;
+    const x = padL + (points.length > 1 ? idx * xStep : chartW / 2);
+    const y = padT + chartH - ((p.val - minV) / (maxV - minV)) * chartH;
+    pathD += (pathD === "" ? `M ${x} ${y}` : ` L ${x} ${y}`);
+    const dispVal = p.val >= 1000 ? Math.round(p.val).toLocaleString("hu-HU") : p.val.toFixed(1);
+    dotsSvg += `
+      <circle cx="${x}" cy="${y}" r="4.5" fill="${color}" stroke="#0f172a" stroke-width="2" />
+      <text x="${x}" y="${y - 9}" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">${dispVal}</text>
+    `;
+  });
+
+  return `
+    <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">
+      ${gridSvg}
+      ${xLabelsSvg}
+      ${valid.length > 1 ? `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+      ${dotsSvg}
+    </svg>
+  `;
+}
+
+function renderStats(main) {
+  const w = state.currentWeek;
+  const ci = state.checkins[w] || { bw: "", sleep: "", energy: "" };
+
+  const allExercises = [];
+  Object.values(state.plan).forEach(d => {
+    d.exercises.forEach(ex => allExercises.push({ day: d.tab, ...ex }));
+  });
+
+  if (!allExercises.some(e => e.id === state.selectedChartEx) && allExercises.length > 0) {
+    state.selectedChartEx = allExercises[0].id;
+  }
+
+  const selectedExObj = allExercises.find(e => e.id === state.selectedChartEx);
+  const exChartPoints = [];
+  for (let wk = 1; wk <= 12; wk++) {
+    const log = state.logs[wk]?.[state.selectedChartEx] || [];
+    let bestE1rm = 0;
+    log.forEach(s => {
+      const e = estimateE1RM(parseFloat(s.weight) || 0, parseInt(s.reps) || 0);
+      if (e > bestE1rm) bestE1rm = e;
+    });
+    const converted = state.unit === "lbs" ? bestE1rm * 2.20462 : bestE1rm;
+    exChartPoints.push({ label: `${wk}.h`, val: bestE1rm > 0 ? converted : null });
+  }
+
+  const volChartPoints = [];
+  for (let wk = 1; wk <= 12; wk++) {
+    let wkVol = 0;
+    ["hetfo", "kedd", "csutortok", "pentek"].forEach(dk => {
+      wkVol += getDayVolumeKg(dk, wk);
+    });
+    const convertedVol = state.unit === "lbs" ? wkVol * 2.20462 : wkVol;
+    volChartPoints.push({ label: `${wk}.h`, val: wkVol > 0 ? convertedVol : null });
+  }
+
+  let volCompareHtml = "";
+  ["hetfo", "kedd", "csutortok", "pentek"].forEach(dk => {
+    const dObj = state.plan[dk];
+    const currV = getDayVolumeKg(dk, w);
+    const prevV = w > 1 ? getDayVolumeKg(dk, w - 1) : 0;
+    const shownCurr = Math.round(state.unit === "lbs" ? currV * 2.20462 : currV);
+    let diffHtml = `<span class="d-diff diff-neu">—</span>`;
+    if (w > 1 && currV > 0 && prevV > 0) {
+      const pct = Math.round(((currV - prevV) / prevV) * 100);
+      const cls = pct > 0 ? "diff-pos" : pct < 0 ? "diff-neg" : "diff-neu";
+      diffHtml = `<span class="d-diff ${cls}">${pct > 0 ? "+" : ""}${pct}%</span>`;
+    }
+    volCompareHtml += `
+      <div class="vol-day-box">
+        <div class="d-name">${dObj.tab}</div>
+        <div class="d-val">${shownCurr.toLocaleString("hu-HU")}</div>
+        ${diffHtml}
+      </div>
+    `;
+  });
+
+  const bwChartPoints = [];
+  for (let wk = 1; wk <= 12; wk++) {
+    const rawBw = parseFloat(state.checkins[wk]?.bw);
+    bwChartPoints.push({ label: `${wk}.h`, val: !isNaN(rawBw) && rawBw > 0 ? rawBw : null });
+  }
+
+  let rowsHtml = "";
+  allExercises.forEach(ex => {
+    let maxW = 0;
+    let bestRepAtMax = 0;
+    let bestE1rm = 0;
+    for (let wk = 1; wk <= 12; wk++) {
+      const log = state.logs[wk]?.[ex.id];
+      if (!log) continue;
+      log.forEach(s => {
+        const wt = parseFloat(s.weight) || 0;
+        const rp = parseInt(s.reps) || 0;
+        if (wt > maxW || (wt === maxW && rp > bestRepAtMax)) {
+          maxW = wt;
+          bestRepAtMax = rp;
+        }
+        const e = estimateE1RM(wt, rp);
+        if (e > bestE1rm) bestE1rm = e;
+      });
+    }
+    if (maxW > 0) {
+      const shownW = state.unit === "lbs" ? (maxW * 2.20462).toFixed(1) : maxW;
+      const shownE = state.unit === "lbs" ? (bestE1rm * 2.20462).toFixed(1) : bestE1rm.toFixed(1);
+      rowsHtml += `
+        <tr>
+          <td><strong>${ex.name}</strong><br><span style="font-size:0.72rem; color:var(--muted);">${ex.day}</span></td>
+          <td><span style="color:var(--accent); font-weight:700;">${shownW} ${state.unit}</span> × ${bestRepAtMax}<br><span style="font-size:0.7rem; color:var(--muted);">e1RM: ${shownE} ${state.unit}</span></td>
+        </tr>
+      `;
+    }
+  });
+
+  if (!rowsHtml) {
+    rowsHtml = `<tr><td colspan="2" style="color:var(--muted); text-align:center; padding:16px;">Még nincs rögzített súlyod. Kezdd el a naplózást a Hétfő fülön!</td></tr>`;
+  }
+
+  main.innerHTML = `
+    <div class="dash-card">
+      <h3>📈 Gyakorlat Fejlődési Grafikon (Becsült 1RM, ${state.unit})</h3>
+      <div class="chart-controls">
+        <select onchange="state.selectedChartEx = this.value; saveState(); render();">
+          ${allExercises.map(e => `<option value="${e.id}" ${e.id === state.selectedChartEx ? "selected" : ""}>[${e.day}] ${e.name}</option>`).join("")}
+        </select>
+      </div>
+      <div class="chart-box">
+        ${buildSvgLineChart(exChartPoints, state.unit, "#38bdf8", "Írj be súlyt és ismétlést ehhez a gyakorlathoz, hogy megjelenjen a görbe!")}
+      </div>
+      <div class="chart-legend">
+        <span>Cél: ${selectedExObj ? getTargetText(selectedExObj) : ""} (${selectedExObj ? formatStep(selectedExObj.step) : ""})</span>
+        <span>Mutató: Heti legjobb becsült 1RM (${state.unit})</span>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3>📊 Heti Volumen Összehasonlítás (${w}. hét vs ${w > 1 ? (w - 1) + ". hét" : "—"})</h3>
+      <div class="vol-compare-grid">${volCompareHtml}</div>
+      <div class="chart-box" style="margin-top:12px;">
+        ${buildSvgLineChart(volChartPoints, state.unit, "#22c55e", "A heti összvolumen itt fog megjelenni az edzések rögzítése után.")}
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3>⚖️ ${w}. Heti Testsúly & Regeneráció</h3>
+      <div class="checkin-grid">
+        <div class="checkin-box">
+          <label>Testsúly (${state.unit})</label>
+          <input type="number" step="0.1" value="${ci.bw}" placeholder="pl. 82.5" onchange="updateCheckin('bw', this.value)" />
+        </div>
+        <div class="checkin-box">
+          <label>Átlag alvás (óra)</label>
+          <input type="number" step="0.5" value="${ci.sleep}" placeholder="pl. 7.5" onchange="updateCheckin('sleep', this.value)" />
+        </div>
+        <div class="checkin-box">
+          <label>Energia (1–10)</label>
+          <input type="number" min="1" max="10" value="${ci.energy}" placeholder="pl. 8" onchange="updateCheckin('energy', this.value)" />
+        </div>
+      </div>
+      <div class="chart-box" style="margin-top:10px;">
+        ${buildSvgLineChart(bwChartPoints, state.unit, "#f59e0b", "Írd be a heti testsúlyodat fent, és itt követheted a trendet!")}
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <h3>🏆 Egyéni Rekordok (PR & Becsült 1RM)</h3>
+      <table class="pr-table">
+        <thead>
+          <tr>
+            <th>Gyakorlat</th>
+            <th>Legjobb teljesítmény</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+
+    <div class="dash-card">
+      <h3>💾 Mentés, Export & Edzésterv Kezelés</h3>
+      <div class="btn-group">
+        <button class="action-btn primary" onclick="exportBackup()">⬇️ JSON Mentés</button>
+        <button class="action-btn" onclick="exportCSV()">📄 CSV Export</button>
+        <button class="action-btn" onclick="document.getElementById('importFile').click()">⬆️ Visszatöltés</button>
+        <button class="action-btn" onclick="resetPlanOnly()">🔄 Alap edzésterv visszaállítása</button>
+        <button class="action-btn danger" onclick="resetAllData()">🗑️ Minden adat törlése</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </div>
+  `;
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `edzesnaplo_ultimate_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+  const rows = ["Het,Nap,Gyakorlat,Szett,Suly_kg,Ismetles,RPE,Jegyzet"];
+  Object.entries(state.plan).forEach(([dayKey, dayObj]) => {
+    for (let wk = 1; wk <= 12; wk++) {
+      dayObj.exercises.forEach(ex => {
+        const exNote = (state.notes[wk]?.[ex.id] || "").replace(/,/g, " ");
+        const log = state.logs[wk]?.[ex.id] || [];
+        log.forEach((s, i) => {
+          if (s.weight !== "" || s.reps !== "") {
+            rows.push(`${wk},"${dayObj.title}","${ex.name}",${i+1},${s.weight || 0},${s.reps || 0},"${s.rpe || ""}","${exNote}"`);
+          }
+        });
+      });
+    }
+  });
+  const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `edzesnaplo_export_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetPlanOnly() {
+  if (confirm("Visszaállítod az eredeti edzésterv gyakorlatait? (A naplózott eredményeid megmaradnak.)")) {
+    state.plan = JSON.parse(JSON.stringify(DEFAULT_WORKOUT_PLAN));
+    saveState();
+    render();
+  }
+}
+
+function resetAllData() {
+  if (confirm("Biztosan törölni szeretnéd az összes edzésnapló adatot?")) {
+    LEGACY_KEYS.forEach(k => safeRemoveItem(k));
+    state = {
+      currentWeek: 1,
+      currentDay: "hetfo",
+      unit: "kg",
+      selectedChartEx: "h1",
+      plan: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_PLAN)),
+      logs: {},
+      notes: {},
+      checkins: {},
+      rulesAppliedV5: true
+    };
+    saveState();
+    function updateNetStatusBadge() {
+  const el = document.getElementById("netStatusBadge");
+  if (!el) return;
+  if (navigator.onLine) {
+    el.textContent = "● Offline kész";
+    el.classList.remove("is-offline");
+  } else {
+    el.textContent = "✈️ Offline mód";
+    el.classList.add("is-offline");
+  }
+}
+window.addEventListener("online", updateNetStatusBadge);
+window.addEventListener("offline", updateNetStatusBadge);
+updateNetStatusBadge();
+
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+initUI();
+  }
+}
+
+function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      if (parsed && parsed.logs) {
+        state = Object.assign({
+          unit: "kg",
+          selectedChartEx: "h1",
+          plan: JSON.parse(JSON.stringify(DEFAULT_WORKOUT_PLAN)),
+          notes: {},
+          checkins: {}
+        }, parsed);
+        saveState();
+        initUI();
+        alert("Sikeres visszatöltés!");
+      }
+    } catch (err) {
+      alert("Hibás fájlformátum!");
+    }
+  };
+  reader.readAsText(file);
+}
+
+let timerInterval = null;
+let remainingSeconds = 120;
+
+function updateTimerDisplay() {
+  const mins = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+  const secs = String(remainingSeconds % 60).padStart(2, "0");
+  document.getElementById("timerDisplay").textContent = `${mins}:${secs}`;
+}
+
+function startTimer(seconds) {
+  clearInterval(timerInterval);
+  remainingSeconds = seconds;
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remainingSeconds--;
+    updateTimerDisplay();
+    if (remainingSeconds <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById("timerDisplay").textContent = "MEHET! 💪";
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  remainingSeconds = 120;
+  updateTimerDisplay();
+}
+
+initUI();
+</script>
+</body>
+</html>
